@@ -1,0 +1,127 @@
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <Windows.h>
+
+using namespace std;
+
+struct Character
+{
+    bool npc;
+    bool forest;
+    bool hostile;
+
+    bool player;
+    bool maxLevel;
+    bool achievement;
+
+    bool frozen;
+    bool burning;
+
+    bool enemy;
+    bool defeated;
+};
+
+// Правило 1
+bool rule1(vector<Character> v)
+{
+    return all_of(v.begin(), v.end(), [](Character x)
+    {
+        return !(x.npc && x.forest) || x.hostile;
+    });
+}
+
+// Правило 2
+bool rule2(vector<Character> v)
+{
+    return any_of(v.begin(), v.end(), [](Character x)
+    {
+        return x.player && x.maxLevel && x.achievement;
+    });
+}
+
+// Правило 3
+bool rule3(vector<Character> v)
+{
+    return all_of(v.begin(), v.end(), [](Character x)
+    {
+        return !(x.frozen && x.burning);
+    });
+}
+
+// Правило 4
+bool rule4(vector<Character> v)
+{
+    return any_of(v.begin(), v.end(), [](Character x)
+    {
+        return x.enemy && !x.defeated;
+    });
+}
+
+// Проверка всех правил
+void test(int number, vector<Character> v)
+{
+    cout << "\nТест " << number << endl;
+
+    cout << "Правило 1: " << rule1(v) << endl;
+    cout << "Правило 2: " << rule2(v) << endl;
+    cout << "Правило 3: " << rule3(v) << endl;
+    cout << "Правило 4: " << rule4(v) << endl;
+}
+
+int main()
+{
+    SetConsoleCP(CP_UTF8);
+    SetConsoleOutputCP(CP_UTF8);
+
+    // Тест 1. Пустая коллекция
+    vector<Character> a = {};
+
+    // Тест 2. Все правила выполнены
+    vector<Character> b =
+    {
+        {1, 1, 1, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 1, 1, 1, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 1, 0}
+    };
+
+    // Тест 3. Один нарушитель
+    vector<Character> c =
+    {
+        {1, 1, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 1, 1, 1, 0, 0, 1, 0}
+    };
+
+    // Тест 4. Несколько нарушителей
+    vector<Character> d =
+    {
+        {1, 1, 0, 0, 0, 0, 0, 0, 0, 0},
+        {1, 1, 0, 0, 0, 0, 1, 1, 0, 0},
+        {0, 0, 0, 1, 1, 1, 0, 0, 1, 0}
+    };
+
+    // Тест 5. Граничные состояния
+    vector<Character> e =
+    {
+        {1, 1, 1, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 1, 1, 1, 1, 0, 1, 1},
+        {0, 0, 0, 0, 0, 0, 0, 1, 1, 0}
+    };
+
+    // Тест 6. Все враги побеждены
+    vector<Character> f =
+    {
+        {1, 1, 1, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 1, 1, 1, 0, 0, 1, 1},
+        {0, 0, 0, 0, 0, 0, 0, 0, 1, 1}
+    };
+
+    test(1, a);
+    test(2, b);
+    test(3, c);
+    test(4, d);
+    test(5, e);
+    test(6, f);
+
+    return 0;
+}
